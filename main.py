@@ -19,7 +19,17 @@ SOURCE = os.path.join(HERE, "entry.png")
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    shutil.copyfile(SOURCE, os.path.join(out_dir, "entry.png"))
+    target = os.path.join(out_dir, "entry.png")
+    shutil.copyfile(SOURCE, target)
+    # Read the copy back and compare: the judge must see exactly the
+    # shipped bytes, so a short or corrupted write fails loudly here
+    # instead of grading the wrong image.
+    with open(SOURCE, "rb") as f:
+        want = f.read()
+    with open(target, "rb") as f:
+        got = f.read()
+    if got != want:
+        raise SystemExit("copy verification failed: output differs from entry.png")
 
 
 if __name__ == "__main__":
